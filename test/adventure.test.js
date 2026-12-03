@@ -294,3 +294,51 @@ test.after(() => {
     fs.rmSync(`${process.env.DATA_FILE}-wal`, { force: true });
     fs.rmSync(`${process.env.DATA_FILE}-shm`, { force: true });
 });
+
+test('ENGAGE starts a combat with the monster in the room and redirects to the Combat page', async () => {
+    const { clearingId, wolfId } = seedTestWorld();
+    const app = createApp();
+    const { agent, character } = await createGuestCharacter(app, clearingId);
+
+    await agent.post('/character/adventure/command').type('form').send({ command: 'go north' }); // into the Wolf's Den
+    const command = await agent.post('/character/adventure/command').type('form').send({ command: 'ENGAGE' });
+    assert.equal(command.status, 302);
+    assert.equal(command.headers.location, '/character/combat');
+
+    const afterEngage = db.prepare('SELECT combat_monster_id, combat_monster_health FROM characters WHERE id = ?').get(character.id);
+    assert.equal(afterEngage.combat_monster_id, wolfId);
+    assert.equal(afterEngage.combat_monster_health, 20);
+
+    const logRow = db.prepare('SELECT response_text FROM command_log WHERE character_id = ? ORDER BY id DESC LIMIT 1').get(character.id);
+    assert.match(logRow.response_text, /Ashen Wolf/);
+});
+
+test('ENGAGE with no monster present says so instead of crashing', async () => {
+    const { clearingId } = seedTestWorld();
+    const app = createApp();
+    const { agent, character } = await createGuestCharacter(app, clearingId);
+
+    await agent.post('/character/adventure/command').type('form').send({ command: 'engage' });
+
+    const logRow = db.prepare('SELECT response_text FROM command_log WHERE character_id = ?').get(character.id);
+    assert.match(logRow.response_text, /nothing here to fight/);
+});
+
+test('an unknown command points the player at ENGAGE, not the old word', async () => {
+    const { clearingId } = seedTestWorld();
+    const app = createApp();
+    const { agent, character } = await createGuestCharacter(app, clearingId);
+
+    await agent.post('/character/adventure/command').type('form').send({ command: 'dance' });
+
+    const logRow = db.prepare('SELECT response_text FROM command_log WHERE character_id = ?').get(character.id);
+    assert.match(logRow.response_text, /or ENGAGE\./);
+    assert.doesNotMatch(logRow.response_text, /FIGHT/);
+});
+
+test('the Dictionary lists ENGAGE, and FIGHT as another word for it', async () => {
+    const response = await request(createApp()).get('/dictionary');
+    assert.equal(response.status, 200);
+    assert.match(response.text, /<code[^>]*>ENGAGE<\/code>/);
+    assert.match(response.text, /Another word for ENGAGE/);
+});

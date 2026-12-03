@@ -1,12 +1,12 @@
 // server/game/commandParser.js
 //
 // The Adventure page's command parser (Checkpoint 3): GO, LOOK, TAKE,
-// INVENTORY, FIGHT. Kept as plain functions with no Express or database
+// INVENTORY, ENGAGE (FIGHT is accepted as another word for it). Kept as plain functions with no Express or database
 // access, same pattern as characterCreation.js and attributePoints.js --
 // the route fetches the current room/items/inventory as plain data, calls
 // resolveCommand with it, and applies whatever "effects" come back.
 
-export const COMMANDS = ['GO', 'LOOK', 'TAKE', 'INVENTORY', 'FIGHT'];
+export const COMMANDS = ['GO', 'LOOK', 'TAKE', 'INVENTORY', 'ENGAGE', 'FIGHT'];
 
 // "Ashen Wolf" -> "An Ashen Wolf"; "Cave Spider" -> "A Cave Spider". Good
 // enough for monster names, which are plain English words, not meant to
@@ -54,13 +54,16 @@ export function resolveCommand(rawInput, context) {
             return resolveTake(target, context);
         case 'INVENTORY':
             return resolveInventory(context);
+        // ENGAGE is the command the spec names; FIGHT was the original word
+        // for it and still works, so nobody's habit breaks.
+        case 'ENGAGE':
         case 'FIGHT':
-            return resolveFight(context);
+            return resolveEngage(context);
         case '':
             return { response: 'Type a command -- LOOK is always a safe place to start.', effects: [] };
         default:
             return {
-                response: `"${verb}" isn't a command I know. Try GO, LOOK, TAKE, INVENTORY, or FIGHT.`,
+                response: `"${verb}" isn't a command I know. Try GO, LOOK, TAKE, INVENTORY, or ENGAGE.`,
                 effects: [],
             };
     }
@@ -157,12 +160,12 @@ function resolveInventory({ inventory }) {
     return { response: `You're carrying: ${listing}.`, effects: [] };
 }
 
-function resolveFight({ monster }) {
+function resolveEngage({ monster }) {
     if (!monster) {
         return { response: "There's nothing here to fight.", effects: [] };
     }
 
-    // FIGHT only starts the encounter -- the route records it on the
+    // ENGAGE only starts the encounter -- the route records it on the
     // character and sends them to the Combat page, where every round is
     // resolved (see server/game/combat.js).
     return {
