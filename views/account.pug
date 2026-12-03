@@ -41,3 +41,12 @@ block content
         button.btn.btn-success(type="submit") Save Changes
 
       a.btn.btn-outline-light.mt-3(href="/") Return to Menu
+
+      section.mt-5.pt-4.border-top(aria-labelledby="deleteHeading")
+        h2#deleteHeading.fs-5 Delete account
+        p.small.text-muted Permanently removes your account, characters, inventory, and friendships. This cannot be undone.
+        form(method="post" action="/account/delete")
+          .mb-3
+            label.form-label(for="deletePassword") Enter your password to confirm
+            input#deletePassword.form-control(type="password" name="password" autocomplete="current-password" required)
+          button.btn.btn-danger(type="submit") Delete my account

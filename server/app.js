@@ -18,6 +18,7 @@ import { applyXpGain } from './game/leveling.js';
 import { getPublicLeaderboard, getFriendsLeaderboard } from './leaderboard.js';
 import { resolveSettings, normalizeSettings } from './game/settings.js';
 import { getAdventureStats } from './accountStats.js';
+import { deleteAccount } from './accountDeletion.js';
 import { resolveFriendRequest, resolveFriendResponse, relationshipStatus } from './game/friends.js';
 import {
     findUserByUsername, findFriendshipsBetween, createFriendRequest, reopenFriendRequest,
@@ -780,6 +781,28 @@ export function createApp() {
         request.session.user.nickname = nickname.trim();
 
         renderAccount(request, response, { saved: true });
+    });
+
+    // Permanent. Asks for the password again so a stray click (or someone
+    // at an unattended, logged-in computer) can't wipe an account.
+    app.post('/account/delete', (request, response) => {
+        if (!request.session.user) {
+            return response.redirect('/login');
+        }
+
+        const userId = request.session.user.id;
+        const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(userId);
+        const password = request.body.password;
+
+        if (!row || typeof password !== 'string' || !verifyPassword(password, row.password_hash)) {
+            return renderAccount(request, response, {
+                status: 400,
+                error: 'Incorrect password. Your account was not deleted.',
+            });
+        }
+
+        deleteAccount(db, userId);
+        request.session.destroy(() => response.redirect('/'));
     });
 
     // Public to everyone, logged in or not -- the page only ever shows the
