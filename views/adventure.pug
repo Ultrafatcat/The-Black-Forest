@@ -60,4 +60,17 @@ block content
         button.btn.btn-outline-light(disabled title="Progress saves automatically") Save
         a.btn.btn-outline-light(href="/dictionary?from=adventure") Dictionary
         a.btn.btn-outline-light(href="/settings?from=adventure") Settings
-        button.btn.btn-outline-light(disabled title="Coming in a later checkpoint") Restart
+        button.btn.btn-outline-light(type="button" data-bs-toggle="modal" data-bs-target="#restartModal") Restart
+
+      #restartModal.modal.fade(tabindex="-1" aria-labelledby="restartModalLabel" aria-hidden="true")
+        .modal-dialog.modal-dialog-centered
+          .modal-content
+            .modal-header
+              h2#restartModalLabel.modal-title.fs-5 Restart #{character.name}?
+              button.btn-close(type="button" data-bs-dismiss="modal" aria-label="Close")
+            .modal-body
+              p.mb-0 #{character.name} keeps their name, race and class, but everything else is wiped: level, stats, items, gold and map progress. This cannot be undone.
+            .modal-footer
+              button.btn.btn-secondary(type="button" data-bs-dismiss="modal") Keep playing
+              form(method="post" action="/character/restart")
+                button.btn.btn-danger(type="submit") Restart

@@ -19,6 +19,7 @@ import { getPublicLeaderboard, getFriendsLeaderboard } from './leaderboard.js';
 import { resolveSettings, normalizeSettings } from './game/settings.js';
 import { getAdventureStats } from './accountStats.js';
 import { deleteAccount } from './accountDeletion.js';
+import { restartCharacter } from './characterRestart.js';
 import { resolveFriendRequest, resolveFriendResponse, relationshipStatus } from './game/friends.js';
 import {
     findUserByUsername, findFriendshipsBetween, createFriendRequest, reopenFriendRequest,
@@ -280,6 +281,17 @@ export function createApp() {
         }
 
         response.render('character-sheet', { title: character.name, character, error: null, allocatableAttributes: ALLOCATABLE_ATTRIBUTES });
+    });
+
+    // Restart: same character, fresh start. The Adventure page asks "are you
+    // sure?" in a dialog first, since this wipes all progress.
+    app.post('/character/restart', (request, response) => {
+        if (!request.session.characterId || !restartCharacter(db, request.session.characterId)) {
+            request.session.characterId = null;
+            return response.redirect('/character/new');
+        }
+
+        response.redirect('/character/adventure');
     });
 
     app.post('/character/attributes', (request, response) => {
