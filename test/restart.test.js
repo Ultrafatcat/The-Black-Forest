@@ -146,3 +146,9 @@ test('without a character, Restart sends the visitor to character creation', asy
     assert.equal(response.status, 302);
     assert.equal(response.headers.location, '/character/new');
 });
+test('the Adventure page has no Save button, since progress saves automatically', async () => {
+    const agent = await guestWithCharacter();
+    const html = (await agent.get('/character/adventure')).text;
+    assert.doesNotMatch(html, />Save</);
+    assert.match(html, />Restart</);
+});
