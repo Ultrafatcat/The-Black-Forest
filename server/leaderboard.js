@@ -36,9 +36,30 @@ function withRanks(rows) {
     return rows.map((row, index) => ({ ...row, rank: index + 1 }));
 }
 
+export const MAX_SEARCH_LENGTH = 50;
+
+// Cleans up what the visitor typed into the search box: trimmed and capped.
+export function normalizeSearch(raw) {
+    return typeof raw === 'string' ? raw.trim().slice(0, MAX_SEARCH_LENGTH) : '';
+}
+
+// In a LIKE pattern, % and _ are wildcards. Escaping them (with \) makes a
+// search for "50%" mean the literal text, not "anything".
+function likePattern(search) {
+    return '%' + search.replace(/[\\%_]/g, '\\$&') + '%';
+}
+
 // Everyone on the public board: accounts that haven't marked themselves private.
-export function getPublicLeaderboard(db, limit = LEADERBOARD_LIMIT) {
-    return withRanks(db.prepare(rankedQuery('u.is_public = 1')).all(limit));
+// With a search, only nicknames containing that text (case-insensitive) are
+// kept. Ranks then count within the results, and it's still capped at the top
+// `limit`. The text only ever travels as a bound parameter.
+export function getPublicLeaderboard(db, limit = LEADERBOARD_LIMIT, search = '') {
+    const text = normalizeSearch(search);
+    if (!text) {
+        return withRanks(db.prepare(rankedQuery('u.is_public = 1')).all(limit));
+    }
+    const where = "u.is_public = 1 AND u.nickname LIKE ? ESCAPE '\\'";
+    return withRanks(db.prepare(rankedQuery(where)).all(likePattern(text), limit));
 }
 
 // Just one player's friend group: that player plus everyone they have an

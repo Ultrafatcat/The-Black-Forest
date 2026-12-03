@@ -8,6 +8,17 @@ block content
     if message
       .alert(class='alert-' + message.type)= message.text
 
+    if showSearch
+      form.row.g-2.mb-4(method="get" action="/leaderboard" role="search")
+        .col-12.col-sm-8.col-md-6
+          label.visually-hidden(for="leaderboardSearch") Search by nickname
+          input#leaderboardSearch.form-control(type="search" name="q" value=search maxlength="50" placeholder="Search by nickname")
+        .col-auto
+          button.btn.btn-success(type="submit") Search
+        if search
+          .col-auto
+            a.btn.btn-outline-secondary(href="/leaderboard") Clear
+
     if entries.length === 0
       .card.bg-dark.border-secondary
         .card-body

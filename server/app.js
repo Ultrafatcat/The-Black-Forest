@@ -15,7 +15,7 @@ import { DICTIONARY_ENTRIES } from './game/dictionary.js';
 import { resolveEquip, resolveUse } from './game/inventory.js';
 import { resolveCombatRound } from './game/combat.js';
 import { applyXpGain } from './game/leveling.js';
-import { getPublicLeaderboard, getFriendsLeaderboard } from './leaderboard.js';
+import { getPublicLeaderboard, getFriendsLeaderboard, normalizeSearch } from './leaderboard.js';
 import { resolveSettings, normalizeSettings } from './game/settings.js';
 import { getAdventureStats } from './accountStats.js';
 import { deleteAccount } from './accountDeletion.js';
@@ -821,7 +821,8 @@ export function createApp() {
     // top 20 characters of accounts that haven't marked themselves private.
     app.get('/leaderboard', (request, response) => {
         const me = request.session.user ? request.session.user.id : null;
-        const entries = getPublicLeaderboard(db);
+        const search = normalizeSearch(request.query.q);
+        const entries = getPublicLeaderboard(db, undefined, search);
 
         // Logged-in players get an Add-friend button per row; which button
         // (or label) depends on where they already stand with that player.
@@ -839,7 +840,11 @@ export function createApp() {
             title: 'Leaderboard',
             heading: 'Leaderboard',
             intro: "The top adventurers in the forest, ranked by monsters defeated plus rooms explored. Level breaks ties. Players who keep their account private don't appear.",
-            emptyMessage: 'Nobody has made the board yet. Log in, play, and your character could be first.',
+            emptyMessage: search
+                ? `No players found with "${search}" in their nickname.`
+                : 'Nobody has made the board yet. Log in, play, and your character could be first.',
+            showSearch: true,
+            search,
             backHref: '/',
             backLabel: 'Return to Menu',
             entries,
