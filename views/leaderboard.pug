@@ -17,19 +17,20 @@ block content
         table.table.table-striped.align-middle
           thead
             tr
-              th #
-              th Player
-              th Character
-              th.text-end Level
-              th.text-end Defeated
-              th.text-end Explored
-              th.text-end Score
+              th(scope="col") #
+              th(scope="col") Player
+              th(scope="col") Character
+              th.text-end(scope="col") Level
+              th.text-end(scope="col") Defeated
+              th.text-end(scope="col") Explored
+              th.text-end(scope="col") Score
               if showFriendActions
-                th
+                th(scope="col")
+                  span.visually-hidden Friend action
           tbody
             each entry in entries
               tr(class=entry.userId === currentUserId ? 'table-active' : '')
-                td= entry.rank
+                th(scope="row")= entry.rank
                 td
                   = entry.nickname
                   if entry.userId === currentUserId

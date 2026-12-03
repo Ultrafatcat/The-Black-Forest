@@ -57,3 +57,56 @@ html.text-size-large { font-size: 118.75%; } /* 19px */
     --bs-btn-disabled-color: #6c757d;
     --bs-btn-disabled-border-color: #adb5bd;
 }
+
+/* ---- Contrast (accessibility) ----
+ * Bootstrap's stock green and gray are a little too faint for the 4.5:1
+ * contrast ratio that screen-reader and low-vision checks (Lighthouse, WCAG
+ * AA) expect: gray outline buttons and green text on the dark page, and the
+ * same on the parchment page in light mode. These shades are the nearest
+ * ones that pass in each theme. */
+[data-bs-theme="dark"] .text-success { color: #4cc38a !important; }
+[data-bs-theme="light"] .text-success { color: #146c43 !important; }
+
+[data-bs-theme="dark"] .btn-outline-success {
+    --bs-btn-color: #4cc38a;
+    --bs-btn-border-color: #4cc38a;
+    --bs-btn-hover-color: #0b1f15;
+    --bs-btn-hover-bg: #4cc38a;
+    --bs-btn-hover-border-color: #4cc38a;
+    --bs-btn-active-color: #0b1f15;
+    --bs-btn-active-bg: #4cc38a;
+    --bs-btn-active-border-color: #4cc38a;
+}
+
+[data-bs-theme="light"] .btn-outline-success {
+    --bs-btn-color: #146c43;
+    --bs-btn-border-color: #146c43;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #146c43;
+    --bs-btn-hover-border-color: #146c43;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #146c43;
+    --bs-btn-active-border-color: #146c43;
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+    --bs-btn-color: #adb5bd;
+    --bs-btn-border-color: #adb5bd;
+    --bs-btn-hover-color: #12100e;
+    --bs-btn-hover-bg: #adb5bd;
+    --bs-btn-hover-border-color: #adb5bd;
+    --bs-btn-active-color: #12100e;
+    --bs-btn-active-bg: #adb5bd;
+    --bs-btn-active-border-color: #adb5bd;
+}
+
+[data-bs-theme="light"] .btn-outline-secondary {
+    --bs-btn-color: #495057;
+    --bs-btn-border-color: #495057;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #495057;
+    --bs-btn-hover-border-color: #495057;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #495057;
+    --bs-btn-active-border-color: #495057;
+}
