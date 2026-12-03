@@ -15,6 +15,20 @@ block content
         .form-label.text-muted.small.text-uppercase Username
         p.fs-5= account.username
 
+      section.mb-4(aria-labelledby="statsHeading")
+        h2#statsHeading.fs-5 Adventure statistics
+        if stats
+          p.text-muted.small.mb-2= 'Your newest character, ' + stats.characterName
+          dl.row.mb-0
+            dt.col-8.fw-normal Monsters defeated
+            dd.col-4.text-end.fw-bold= stats.monstersDefeated
+            dt.col-8.fw-normal Treasures found
+            dd.col-4.text-end.fw-bold= stats.treasuresFound
+            dt.col-8.fw-normal Rooms explored
+            dd.col-4.text-end.fw-bold= stats.roomsExplored
+        else
+          p.text-muted.fst-italic.mb-0 No adventure yet. Start a new game to begin your story.
+
       form(method="post" action="/account")
         .mb-3
           label.form-label(for="nickname") Nickname

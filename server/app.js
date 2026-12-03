@@ -17,6 +17,7 @@ import { resolveCombatRound } from './game/combat.js';
 import { applyXpGain } from './game/leveling.js';
 import { getPublicLeaderboard, getFriendsLeaderboard } from './leaderboard.js';
 import { resolveSettings, normalizeSettings } from './game/settings.js';
+import { getAdventureStats } from './accountStats.js';
 import { resolveFriendRequest, resolveFriendResponse, relationshipStatus } from './game/friends.js';
 import {
     findUserByUsername, findFriendshipsBetween, createFriendRequest, reopenFriendRequest,
@@ -742,13 +743,21 @@ export function createApp() {
         response.render('settings', { ...settingsPageLocals(request), error: null, saved: true });
     });
 
+    // One place that draws the Account page, so every path (first visit,
+    // saved, rejected) shows the same account details and adventure stats.
+    function renderAccount(request, response, { status = 200, error = null, saved = false } = {}) {
+        const userId = request.session.user.id;
+        const account = db.prepare('SELECT username, nickname, is_public FROM users WHERE id = ?').get(userId);
+        const stats = getAdventureStats(db, userId);
+        return response.status(status).render('account', { title: 'Account', account, stats, error, saved });
+    }
+
     app.get('/account', (request, response) => {
         if (!request.session.user) {
             return response.redirect('/login');
         }
 
-        const account = db.prepare('SELECT username, nickname, is_public FROM users WHERE id = ?').get(request.session.user.id);
-        response.render('account', { title: 'Account', account, error: null, saved: false });
+        renderAccount(request, response);
     });
 
     app.post('/account', (request, response) => {
@@ -762,8 +771,7 @@ export function createApp() {
         const isPublic = request.body.isPublic ? 1 : 0;
 
         if (!nickname || !nickname.trim()) {
-            const account = db.prepare('SELECT username, nickname, is_public FROM users WHERE id = ?').get(request.session.user.id);
-            return response.status(400).render('account', { title: 'Account', account, error: 'Nickname cannot be empty.', saved: false });
+            return renderAccount(request, response, { status: 400, error: 'Nickname cannot be empty.' });
         }
 
         db.prepare('UPDATE users SET nickname = ?, is_public = ? WHERE id = ?')
@@ -771,8 +779,7 @@ export function createApp() {
 
         request.session.user.nickname = nickname.trim();
 
-        const account = db.prepare('SELECT username, nickname, is_public FROM users WHERE id = ?').get(request.session.user.id);
-        response.render('account', { title: 'Account', account, error: null, saved: true });
+        renderAccount(request, response, { saved: true });
     });
 
     // Public to everyone, logged in or not -- the page only ever shows the
